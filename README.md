@@ -1,51 +1,55 @@
-# ⚡ PPT Agent
+# PPT Agent
 
-**AI가 기획·검증·수정까지 해주는 PPT 자동 제작기**
+발표 기획부터 검증까지 도와주는 PPT 자동 제작기입니다.
+An AI helper that plans, checks, and builds your presentation.
 
-발표 주제, 목적, 대상 청중을 입력하면 AI가 자동으로 발표 구조를 설계하고 품질을 검증한 뒤, PowerPoint에서 바로 편집 가능한 `.pptx` 파일을 생성합니다.
+주제, 목적, 청중을 적으면 구조를 짜고 품질을 점검한 뒤, PowerPoint에서 바로 고칠 수 있는 `.pptx`를 만듭니다.
+Give it a topic, goal, and audience. It drafts the deck, runs a quality loop, then exports an editable `.pptx`.
 
----
+API 키 없이도 데모 모드로 바로 받아볼 수 있습니다. 키가 있으면 실제 AI로 생성합니다.
+Try it in demo mode without an API key. With a key, it generates with a real model.
 
-## 프로젝트 소개
-
-PPT Agent는 OpenAI GPT를 활용해 발표 기획안을 자동으로 만들고, 내부 검증 루프(Critique Loop)를 통해 품질을 보장하는 AI SaaS MVP입니다.
-
-### 핵심 특징
-
-- **진짜 PPTX**: 이미지가 아닌 PptxGenJS로 텍스트·도형·표 등 수정 가능한 요소 생성
-- **AI 자기 검증**: 생성 → 검증 → 수정을 반복하는 자동 품질 루프
-- **데모 모드**: API Key 없이도 샘플 데이터로 즉시 PPTX 다운로드
-- **BYOK 지원**: 사용자가 직접 OpenAI API Key를 입력하거나 서버 환경변수 사용
-- **교체 가능한 LLM**: `LLMProvider` 인터페이스로 OpenAI → Ollama 등 손쉽게 교체
+**저장소 · Repository**  
+https://github.com/flwrsnow/ppt-agent
 
 ---
 
-## 실행 방법
+## 이렇게 만들어요 · Make a deck
 
-### 사전 요구사항
-- Node.js 18+
-- npm 또는 pnpm
+| 단계 · Step | 한국어 | English |
+| --- | --- | --- |
+| 1. 입력 · Brief | 발표 주제, 목적, 대상 청중을 적습니다. 참고 URL이 있으면 스타일 힌트로 쓸 수 있습니다. | Enter the topic, goal, and audience. An optional URL can hint at colors and layout. |
+| 2. 생성 · Generate | AI가 목차와 슬라이드 구조를 만들고, 검증 루프로 고친 뒤 `.pptx`로 내보냅니다. | The AI builds an outline and slide structure, revises through a critique loop, then exports `.pptx`. |
+| 3. 받기 · Download | 미리보기를 확인하고 PowerPoint에서 열어 편집합니다. | Preview the result and open it in PowerPoint to edit. |
 
-### 설치 및 실행
+---
+
+## 기능 요약 · Features
+
+| 기능 · Feature | 한국어 | English |
+| --- | --- | --- |
+| 진짜 PPTX · Real PPTX | 이미지가 아닙니다. 텍스트·도형·표를 고칠 수 있는 파일입니다. | Not a flat image. Text, shapes, and tables stay editable. |
+| 검증 루프 · Critique loop | 생성 → 검증 → 수정을 반복해 점수가 나올 때까지 다듬습니다. | Generate, critique, and revise until the score is good enough. |
+| 데모 모드 · Demo mode | API 키 없이 샘플로 바로 다운로드할 수 있습니다. | Download a sample deck without an API key. |
+| BYOK | 브라우저나 서버 환경변수로 OpenAI 키를 넣을 수 있습니다. | Bring your own OpenAI key in the UI or via server env. |
+| 교체 가능한 LLM · Swappable LLM | `LLMProvider`로 OpenAI 등을 바꿀 수 있습니다. | Swap models through the `LLMProvider` interface. |
+
+---
+
+## 로컬에서 실행 · Run locally
+
+Node.js 18+ 가 필요합니다.
+Node.js 18+ is required.
 
 ```bash
-# 1. 레포지토리 클론 또는 폴더 이동
 cd ppt-agent
-
-# 2. 의존성 설치
 npm install
-
-# 3. 환경변수 설정 (선택)
-cp .env.local.example .env.local
-# .env.local에 OPENAI_API_KEY 입력 (없으면 데모 모드)
-
-# 4. 개발 서버 실행
+cp .env.local.example .env.local   # 선택 · optional
 npm run dev
 ```
 
-브라우저에서 `http://localhost:3000` 접속
-
-### 프로덕션 빌드
+http://localhost:3000 을 엽니다.
+Open http://localhost:3000.
 
 ```bash
 npm run build
@@ -54,239 +58,56 @@ npm start
 
 ---
 
-## 환경변수 설정
+## 환경변수 · Environment
 
-`.env.local` 파일을 생성하고 아래 내용을 입력합니다:
+`.env.local` 예시는 다음과 같습니다.
+An example `.env.local` looks like this.
 
 ```env
-# OpenAI API Key (선택 - 없으면 데모 모드)
+# 없으면 데모 모드 · omit for demo mode
 OPENAI_API_KEY=sk-proj-your-key-here
 
-# 사용할 GPT 모델 (기본값: gpt-4o-mini)
+# 기본 · default: gpt-4o-mini
 # OPENAI_MODEL=gpt-4o-mini
 
-# AI 검증·수정 루프 최대 횟수 (기본값: 2, 최대: 3)
+# 검증·수정 최대 횟수 · max revision rounds (default 2, max 3)
 # MAX_REVISION_ITERATIONS=2
 ```
 
-| 변수 | 필수 | 설명 |
-|------|------|------|
-| `OPENAI_API_KEY` | 선택 | OpenAI API 키. 없으면 자동으로 데모 모드 |
-| `OPENAI_MODEL` | 선택 | 사용할 모델 (기본: `gpt-4o-mini`) |
-| `ENABLE_VISION_STYLE` | 선택 | URL 캡처 후 Vision 스타일 분석 (기본: API Key 있을 때 자동) |
+| 변수 · Variable | 필수 · Required | 설명 · Description |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | 선택 · Optional | 없으면 데모 모드입니다. · Demo mode without it. |
+| `OPENAI_MODEL` | 선택 · Optional | 기본 `gpt-4o-mini`입니다. · Defaults to `gpt-4o-mini`. |
+| `ENABLE_VISION_STYLE` | 선택 · Optional | URL 캡처 후 Vision 스타일 분석입니다. · Vision style from a captured URL. |
 
-### URL 참조 스타일 (Phase 1)
-
-웹 URL을 참조로 입력하면 Playwright로 페이지를 캡처해 색상·레이아웃을 추출합니다.
+URL 참조 스타일을 쓰려면 Chromium이 필요합니다.
+URL style hints need Chromium once.
 
 ```bash
-# 최초 1회 — Chromium 설치 (로컬 개발)
 npx playwright install chromium
 ```
 
-캡처 실패 시 HTML 메타(`theme-color` 등) 기반 폴백으로 동작합니다.
+---
+
+## 생성 파이프라인 · Pipeline
+
+| 단계 · Step | 한국어 | English |
+| --- | --- | --- |
+| 분석 · Analyze | 목적·핵심 메시지·목차를 정리합니다. | Pulls out the goal, message, and outline. |
+| 구조 · Spec | 슬라이드별 JSON을 만들고 Zod로 검증합니다. | Builds a per-slide JSON spec and validates with Zod. |
+| 검증 · Critique | 주제·흐름·밀도 등 7항목을 0–100점으로 봅니다. | Scores seven checks (topic, flow, density, and more) from 0–100. |
+| 수정 · Revise | 85점 미만이면 고치고 다시 검증합니다. 기본 2회, 최대 3회입니다. | Below 85, it revises and rechecks. Default 2 rounds, max 3. |
+| 렌더 · Render | PptxGenJS로 `.pptx`를 만듭니다. | Renders a `.pptx` with PptxGenJS. |
 
 ---
 
-## 데모 모드 사용 방법
+## 구성 · Stack
 
-API Key 없이도 즉시 PPTX를 체험할 수 있습니다.
-
-1. `/create` 페이지로 이동
-2. API Key 입력 없이 발표 정보만 입력
-3. "PPT 생성 시작" 클릭
-4. 샘플 데이터를 기반으로 PPTX 자동 생성
-5. PPTX 다운로드
-
-> 데모 모드에서는 `mockProvider`가 실행되며, 실제 AI 호출 없이 약 3초만에 결과물이 생성됩니다.
+Next.js(App Router)·TypeScript·Tailwind입니다. PPT는 PptxGenJS, 검증은 Zod, 스트리밍은 SSE를 씁니다.
+Next.js (App Router), TypeScript, and Tailwind. Decks use PptxGenJS, validation uses Zod, and progress streams over SSE.
 
 ---
 
-## PPT 생성 파이프라인
+## 라이선스 · License
 
-```
-[사용자 입력]
-     ↓
-A. analyzeBrief()        — 발표 목적·핵심 메시지·목차 분석
-     ↓
-B. generateDeckSpec()    — 슬라이드별 JSON 구조 생성 (Zod 스키마 검증)
-     ↓
-C. critiqueDeckSpec()    — 7가지 항목 검증 (0-100점 산출)
-     ↓
-D. reviseDeckSpec()      — 문제점 수정 후 재생성
-     ↑___________|
-   (85점 미만이면 반복, 최대 3회)
-     ↓
-E. renderPptx()          — PptxGenJS로 .pptx 파일 변환
-     ↓
-[PPTX 다운로드]
-```
-
-### 각 함수 설명
-
-| 함수 | 파일 | 역할 |
-|------|------|------|
-| `analyzeBrief()` | `lib/deck/pipeline.ts` | 브리프 분석 → 핵심 메시지, 키포인트, 목차 생성 |
-| `generateDeckSpec()` | `lib/deck/pipeline.ts` | JSON 형태의 완전한 슬라이드 구조 생성 |
-| `critiqueDeckSpec()` | `lib/deck/pipeline.ts` | 7가지 항목 검증, 점수·이슈·수정 지시 반환 |
-| `reviseDeckSpec()` | `lib/deck/pipeline.ts` | critique 결과로 JSON 수정 |
-| `renderPptx()` | `lib/ppt/renderPptx.ts` | PptxGenJS로 실제 PPTX 바이너리 생성 |
-
----
-
-## AI 검증 루프 (Critique Loop)
-
-```typescript
-// lib/deck/pipeline.ts
-while (shouldContinueRevision(critique, iteration)) {
-  deck = await provider.reviseDeckSpec(deck, critique, brief);
-  critique = await provider.critiqueDeckSpec(deck, brief);
-  iteration++;
-}
-```
-
-### 검증 항목 (100점 만점)
-
-| 항목 | 설명 |
-|------|------|
-| 주제 적합성 | 슬라이드 내용이 주제에 맞는지 |
-| 발표 흐름 | 서론 → 본론 → 결론 구조 |
-| 정보 밀도 | 슬라이드당 적정 정보량 |
-| 중복 없음 | 슬라이드 간 내용 중복 여부 |
-| 제목 명확성 | 슬라이드 제목의 명확성 |
-| 대상 적합성 | 청중 눈높이에 맞는지 |
-| 결론 존재 | 마무리 슬라이드 존재 여부 |
-
-- **85점 이상**: 루프 종료
-- **85점 미만**: 자동 수정 후 재검증 (기본 2회, 최대 3회)
-
----
-
-## 폴더 구조
-
-```
-src/
-├── app/
-│   ├── page.tsx                    # 랜딩 페이지
-│   ├── create/page.tsx             # PPT 생성 페이지
-│   └── api/generate-deck/route.ts  # API Route (SSE 스트리밍)
-├── components/
-│   ├── BriefForm.tsx               # 입력 폼
-│   ├── GenerationStatus.tsx        # 생성 진행 상태 UI
-│   ├── DeckPreview.tsx             # 슬라이드 미리보기
-│   ├── CritiqueReport.tsx          # 검증 리포트 UI
-│   └── DownloadButtons.tsx         # 다운로드 버튼들
-├── lib/
-│   ├── llm/
-│   │   ├── types.ts               # LLMProvider 인터페이스
-│   │   ├── openaiProvider.ts      # OpenAI 구현체
-│   │   └── mockProvider.ts        # 데모용 Mock 구현체
-│   ├── ppt/
-│   │   ├── renderPptx.ts          # PptxGenJS 렌더링
-│   │   ├── layouts.ts             # 슬라이드 레이아웃 상수
-│   │   └── theme.ts               # 4가지 디자인 테마
-│   └── deck/
-│       ├── schema.ts              # Zod 스키마 정의
-│       ├── pipeline.ts            # 생성 파이프라인 오케스트레이터
-│       ├── validators.ts          # 덱 검증 유틸리티
-│       └── sampleDeck.ts          # 데모 샘플 덱 생성기
-└── types/
-    └── deck.ts                    # 공통 TypeScript 타입
-```
-
----
-
-## LLM 교체 방법
-
-`LLMProvider` 인터페이스를 구현하면 어떤 LLM이든 교체 가능합니다:
-
-```typescript
-// src/lib/llm/types.ts
-export interface LLMProvider {
-  name: string;
-  analyzeBrief(brief: BriefInput): Promise<BriefAnalysis>;
-  generateDeckSpec(brief: BriefInput, analysis: BriefAnalysis): Promise<DeckSpec>;
-  critiqueDeckSpec(deck: DeckSpec, brief: BriefInput): Promise<CritiqueResult>;
-  reviseDeckSpec(deck: DeckSpec, critique: CritiqueResult, brief: BriefInput): Promise<DeckSpec>;
-}
-```
-
-Ollama 예시:
-
-```typescript
-// src/lib/llm/ollamaProvider.ts
-export function createOllamaProvider(baseUrl: string): LLMProvider {
-  return {
-    name: "ollama",
-    async analyzeBrief(brief) { /* Ollama API 호출 */ },
-    // ...
-  };
-}
-```
-
----
-
-## 배포 방법
-
-### Vercel (권장)
-
-```bash
-# Vercel CLI 설치
-npm install -g vercel
-
-# 배포
-vercel
-
-# 환경변수 설정
-vercel env add OPENAI_API_KEY
-vercel env add OPENAI_MODEL
-```
-
-### 자체 서버
-
-```bash
-npm run build
-npm start
-```
-
----
-
-## 향후 수익화 아이디어
-
-### Freemium 모델
-| 플랜 | 가격 | 기능 |
-|------|------|------|
-| 무료 | $0 | 데모 모드, 월 3회 무료 생성 |
-| Pro | $9.9/월 | AI 생성 무제한, 모든 디자인 |
-| Team | $29/월 | 팀 공유, 커스텀 템플릿 |
-| Enterprise | 협의 | 온프레미스, 커스텀 LLM |
-
-### 추가 기능 아이디어
-- **템플릿 마켓플레이스**: 사용자 제작 템플릿 판매
-- **Figma 연동**: 디자인 시스템에서 PPT 자동 생성
-- **Notion 연동**: Notion 페이지를 PPT로 변환
-- **슬라이드 번역**: 한국어 ↔ 영어 자동 번역
-- **음성 발표 연습**: 발표자 노트 기반 TTS 연습 모드
-- **협업 편집**: 실시간 팀 편집 기능
-- **브랜드 키트**: 회사 CI/BI 자동 적용
-
----
-
-## 기술 스택
-
-- **Frontend**: Next.js 16 (App Router), TypeScript, Tailwind CSS v4
-- **Backend**: Next.js API Routes, Server-Sent Events (SSE)
-- **AI**: OpenAI GPT-4o-mini (교체 가능한 Provider 구조)
-- **PPT 생성**: PptxGenJS
-- **검증**: Zod
-- **캐싱**: localStorage (동일 브리프 입력 시 최근 생성 결과 재사용)
-
----
-
-## 라이선스
-
-MIT License
-
----
-
-Built with ❤️ using Next.js + PptxGenJS + OpenAI
+MIT
